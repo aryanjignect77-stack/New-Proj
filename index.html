@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CloudEcoSync | Cloud Cost & Sustainability Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #080e10;
+    --surface: #0d1a1e;
+    --surface2: #112229;
+    --border: #1e3a42;
+    --accent: #00e5a0;
+    --accent2: #00b8d9;
+    --accent3: #f0c040;
+    --danger: #ff5252;
+    --text: #e8f4f0;
+    --muted: #7aa8b0;
+    --card-glow: 0 0 30px rgba(0,229,160,0.07);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── GRID BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(8,14,16,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--text); }
+
+  .nav-links {
+    display: flex;
+    gap: 6px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 6px 14px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .nav-links a:hover, .nav-links a.active {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: rgba(0,229,160,0.07);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 80px 2rem 60px;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(ellipse, rgba(0,229,160,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    background: rgba(0,229,160,0.1);
+    border: 1px solid rgba(0,229,160,0.3);
+    padding: 5px 14px;
+    border-radius: 99px;
+    margin-bottom: 24px;
+    letter-spacing: 0.1em;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 500px;
+    margin-inline: auto;
+    line-height: 1.6;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 36px;
+    flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .tab-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    padding: 10px 22px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    transition: all 0.25s;
+    letter-spacing: 0.05em;
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+    font-weight: 700;
+    box-shadow: 0 0 20px rgba(0,229,160,0.3);
+  }
+
+  .tab-btn:hover:not(.active) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ── MAIN CONTENT ── */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 1.5rem 80px;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeUp 0.4s ease; }
+
+  /* ── SECTION TITLE ── */
+  .section-header {
+    margin-bottom: 32px;
+  }
+
+  .section-header h2 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .section-header p {
+    color: var(--muted);
+    margin-top: 6px;
+    font-size: 0.9rem;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: var(--card-glow);
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: rgba(0,229,160,0.25); }
+
+  .card-title {
+    font-size: 0.7rem;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  /* ── FORM ELEMENTS ── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  .field select,
+  .field input[type=range],
+  .field input[type=number] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+
+  .field select:focus,
+  .field input[type=number]:focus {
+    border-color: var(--accent);
+  }
+
+  .field select option { background: #0d1a1e; }
+
+  .range-wrap { position: relative; }
+
+  .field input[type=range] {
+    padding: 6px 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+  }
+
+  input[type=range] {
+    -webkit-appearance: none;
+  }
+
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 99px;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin-top: -7px;
+    box-shadow: 0 0 10px rgba(0,229,160,0.5);
+    transition: transform 0.15s;
+  }
+
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+  .range-val {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    margin-top: 6px;
+    text-align: right;
+  }
+
+  /* ── RESULTS GRID ── */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-top: 8px;
+  }
+
+  .result-tile {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    transition: all 0.3s;
+  }
+
+  .result-tile.highlight {
+    border-color: var(--accent);
+    background: rgba(0,229,160,0.06);
+    box-shadow: 0 0 20px rgba(0,229,160,0.1);
+  }
+
+  .result-tile .label {
+    font-size: 0.7rem;
+    font-family: 'Space Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .result-tile .value {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -1px;
+  }
+
+  .result-tile.highlight .value { color: var(--accent); }
+
+  .result-tile .sub {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 4px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ── AI SECTION ── */
+  .checklist {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.5;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-radius: 6px;
+    border-left: 3px solid var(--accent);
+    transition: background 0.2s;
+  }
+
+  .checklist li:hover { background: rgba(0,229,160,0.05); color: var(--text); }
+
+  .checklist li::before { content: '→'; color: var(--accent); flex-shrink: 0; }
+
+  /* ── COMPARE ── */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .provider-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .provider-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .provider-card.aws::before { background: linear-gradient(90deg, #ff9900, #ffb347); }
+  .provider-card.azure::before { background: linear-gradient(90deg, #0078d4, #00bcf2); }
+  .provider-card.gcp::before { background: linear-gradient(90deg, #4285f4, #34a853); }
+
+  .provider-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  }
+
+  .provider-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    font-weight: 700;
+    margin-bottom: 16px;
+    padding: 5px 12px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+
+  .provider-card.aws .provider-logo { color: #ff9900; background: rgba(255,153,0,0.1); }
+  .provider-card.azure .provider-logo { color: #00bcf2; background: rgba(0,188,242,0.1); }
+  .provider-card.gcp .provider-logo { color: #4285f4; background: rgba(66,133,244,0.1); }
+
+  .provider-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+
+  .provider-stat:last-of-type { border-bottom: none; }
+  .provider-stat .stat-label { color: var(--muted); }
+  .provider-stat .stat-val { font-family: 'Space Mono', monospace; font-weight: 700; }
+
+  .verdict-box {
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-radius: 6px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    border-left: 3px solid var(--border);
+    font-style: italic;
+  }
+
+  /* ── RECOMMENDATION ── */
+  .recommendation {
+    background: linear-gradient(135deg, rgba(0,229,160,0.06), rgba(0,184,217,0.06));
+    border: 1px solid rgba(0,229,160,0.25);
+    border-radius: 12px;
+    padding: 28px;
+  }
+
+  .recommendation h3 {
+    font-size: 1rem;
+    color: var(--accent);
+    margin-bottom: 12px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  .recommendation p {
+    color: var(--muted);
+    line-height: 1.7;
+    font-size: 0.9rem;
+  }
+
+  .recommendation strong { color: var(--text); }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 32px 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem;
+    font-family: 'Space Mono', monospace;
+    color: var(--muted);
+  }
+
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .number-update { animation: pulse 0.3s ease; }
+
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); color: var(--accent); }
+    100% { transform: scale(1); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    nav { padding: 0 1rem; }
+    .nav-links { display: none; }
+    .hero { padding: 50px 1rem 40px; }
+    .hero-tabs { gap: 6px; }
+    .tab-btn { font-size: 0.65rem; padding: 8px 14px; }
+  }
+
+  /* ── PROGRESS BAR (AI tokens) ── */
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.5s ease;
+  }
+
+  /* ── CO2 GAUGE ── */
+  .gauge-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .gauge-label { font-size: 0.75rem; color: var(--muted); font-family: 'Space Mono', monospace; width: 130px; flex-shrink: 0; }
+  .gauge-val { font-size: 0.75rem; font-family: 'Space Mono', monospace; color: var(--text); width: 80px; text-align: right; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 680px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">🌿 <span>Cloud</span>EcoSync</a>
+  <ul class="nav-links">
+    <li><a href="#" class="active" onclick="switchTab('cost',this)">Cost Calc</a></li>
+    <li><a href="#" onclick="switchTab('ai',this)">AI Tokens</a></li>
+    <li><a href="#" onclick="switchTab('compare',this)">Compare</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-badge">⚡ FREE CLOUD COST ESTIMATOR</div>
+  <h1>Cloud Cost &amp; <em>Sustainability</em><br>Dashboard</h1>
+  <p>Estimate monthly cloud costs, calculate AI carbon footprint, and compare AWS, Azure &amp; GCP — all in one place.</p>
+  <div class="hero-tabs">
+    <button class="tab-btn active" onclick="switchTab('cost',this)">☁ Cloud Cost Calc</button>
+    <button class="tab-btn" onclick="switchTab('ai',this)">🌱 AI Sustainable Tokens</button>
+    <button class="tab-btn" onclick="switchTab('compare',this)">⚖ Platform Compare</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main>
+
+  <!-- ══ TAB 1 — CLOUD COST ══ -->
+  <section id="tab-cost" class="tab-panel active">
+    <div class="section-header">
+      <h2>Cloud Cost Calculation</h2>
+      <p>Estimate monthly operational costs based on generic cloud architecture primitives.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+
+      <!-- Compute -->
+      <div class="card">
+        <div class="card-title">01 / Compute</div>
+        <div class="field">
+          <label>INSTANCE TIER</label>
+          <select id="instanceTier" onchange="calcCost()">
+            <option value="0.04">Basic (2 vCPU, 4 GB RAM) — ~$0.04/hr</option>
+            <option value="0.10" selected>Standard (4 vCPU, 16 GB RAM) — ~$0.10/hr</option>
+            <option value="0.30">High Performance (8 vCPU, 32 GB RAM) — ~$0.30/hr</option>
+          </select>
+        </div>
+        <div class="field" style="margin-top:16px;">
+          <label>MONTHLY COMPUTE HOURS: <span id="hoursVal" style="color:var(--accent)">730</span> hrs</label>
+          <input type="range" id="computeHours" min="1" max="744" value="730" oninput="document.getElementById('hoursVal').textContent=this.value;calcCost()" />
+        </div>
+        <div class="field" style="margin-top:16px;">
+          <label>NUMBER OF INSTANCES</label>
+          <input type="number" id="numInstances" value="1" min="1" max="100" onchange="calcCost()" />
+        </div>
+      </div>
+
+      <!-- Storage -->
+      <div class="card">
+        <div class="card-title">02 / Storage &amp; Transfer</div>
+        <div class="field">
+          <label>STORAGE VOLUME (GB)</label>
+          <input type="number" id="storageGB" value="100" min="0" onchange="calcCost()" />
+        </div>
+        <div class="field" style="margin-top:16px;">
+          <label>STORAGE TIER</label>
+          <select id="storageTier" onchange="calcCost()">
+            <option value="0.08" selected>Standard (Hot) — ~$0.08/GB</option>
+            <option value="0.02">Archive (Cold) — ~$0.02/GB</option>
+          </select>
+        </div>
+        <div class="field" style="margin-top:16px;">
+          <label>OUTBOUND DATA TRANSFER (GB/mo)</label>
+          <input type="number" id="transferGB" value="50" min="0" onchange="calcCost()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Database (extra) -->
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-title">03 / Database &amp; Extras (optional)</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>DATABASE TYPE</label>
+          <select id="dbType" onchange="calcCost()">
+            <option value="0">None</option>
+            <option value="50">Managed SQL (small) — ~$50/mo</option>
+            <option value="150">Managed SQL (medium) — ~$150/mo</option>
+            <option value="300">Managed SQL (large) — ~$300/mo</option>
+            <option value="80">NoSQL / Document DB — ~$80/mo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>CDN / LOAD BALANCER</label>
+          <select id="cdnType" onchange="calcCost()">
+            <option value="0">None</option>
+            <option value="20">Basic CDN — ~$20/mo</option>
+            <option value="60">CDN + Load Balancer — ~$60/mo</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>SUPPORT PLAN</label>
+          <select id="support" onchange="calcCost()">
+            <option value="0">Basic (free)</option>
+            <option value="29">Developer — ~$29/mo</option>
+            <option value="100">Business — ~$100/mo</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="card">
+      <div class="card-title">Estimated Monthly Cost</div>
+      <div class="results-grid">
+        <div class="result-tile">
+          <div class="label">Compute</div>
+          <div class="value" id="r-compute">$0.00</div>
+          <div class="sub">instances × hours × rate</div>
+        </div>
+        <div class="result-tile">
+          <div class="label">Storage</div>
+          <div class="value" id="r-storage">$0.00</div>
+          <div class="sub">GB × tier rate</div>
+        </div>
+        <div class="result-tile">
+          <div class="label">Data Transfer</div>
+          <div class="value" id="r-transfer">$0.00</div>
+          <div class="sub">~$0.09/GB egress</div>
+        </div>
+        <div class="result-tile">
+          <div class="label">DB + Extras</div>
+          <div class="value" id="r-extras">$0.00</div>
+          <div class="sub">db + cdn + support</div>
+        </div>
+        <div class="result-tile highlight">
+          <div class="label">Total / Month</div>
+          <div class="value" id="r-total">$0.00</div>
+          <div class="sub" id="r-annual">≈ $0.00 / year</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ TAB 2 — AI TOKENS ══ -->
+  <section id="tab-ai" class="tab-panel">
+    <div class="section-header">
+      <h2>Sustainable AI Tokens</h2>
+      <p>Calculate the carbon footprint of your LLM API calls. Tokens/Watt is the key metric.</p>
+    </div>
+
+    <div class="two-col" style="margin-bottom:20px;">
+      <div class="card">
+        <div class="card-title">Model Configuration</div>
+        <div class="field">
+          <label>MODEL SIZE</label>
+          <select id="modelSize" onchange="calcAI()">
+            <option value="0.0003">Small (e.g. 8B params) — highly efficient</option>
+            <option value="0.001" selected>Large (e.g. 70B+ params) — standard</option>
+            <option value="0.005">Massive (Dense / MoE) — high energy</option>
+          </select>
+        </div>
+        <div class="field" style="margin-top:16px;">
+          <label>AVG TOKENS PER CALL (prompt + completion)</label>
+          <input type="number" id="tokensPerCall" value="1500" min="1" onchange="calcAI()" />
+        </div>
+        <div class="field" style="margin-top:16px;">
+          <label>DAILY API CALLS</label>
+          <input type="number" id="dailyCalls" value="5000" min="1" onchange="calcAI()" />
+        </div>
+        <div class="field" style="margin-top:16px;">
+          <label>REGION ENERGY MIX</label>
+          <select id="energyMix" onchange="calcAI()">
+            <option value="0.233">US Average — 233 gCO₂/kWh</option>
+            <option value="0.12">EU Renewable Mix — 120 gCO₂/kWh</option>
+            <option value="0.05">100% Renewable — 50 gCO₂/kWh</option>
+            <option value="0.7">Coal-heavy Grid — 700 gCO₂/kWh</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🌱 Optimization Checklist</div>
+        <ul class="checklist">
+          <li>Route easy tasks to smaller models — saves up to 50% energy</li>
+          <li>Engineer precise prompts to prevent wordy replies — saves ~25%</li>
+          <li>Use structured JSON output to remove conversational fluff</li>
+          <li>Enable response caching for repeated prompt patterns</li>
+          <li>Batch API calls during off-peak hours where possible</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- AI Results -->
+    <div class="card">
+      <div class="card-title">Daily Environmental Impact</div>
+      <div class="results-grid" style="margin-bottom:24px;">
+        <div class="result-tile">
+          <div class="label">Total Daily Tokens</div>
+          <div class="value" id="ai-tokens">0M</div>
+          <div class="sub">million tokens/day</div>
+        </div>
+        <div class="result-tile">
+          <div class="label">Est. Energy Consumed</div>
+          <div class="value" id="ai-energy">0 kWh</div>
+          <div class="sub">kilowatt-hours / day</div>
+        </div>
+        <div class="result-tile">
+          <div class="label">Est. Carbon Emissions</div>
+          <div class="value" id="ai-carbon">0 gCO₂</div>
+          <div class="sub">grams CO₂ equivalent</div>
+        </div>
+        <div class="result-tile highlight">
+          <div class="label">Savings if Optimized</div>
+          <div class="value" id="ai-savings">0 gCO₂</div>
+          <div class="sub">potential reduction</div>
+        </div>
+      </div>
+
+      <div style="font-size:0.75rem;font-family:'Space Mono',monospace;color:var(--muted);margin-bottom:10px;">BREAKDOWN BY FACTOR</div>
+      <div id="gauge-rows"></div>
+    </div>
+  </section>
+
+  <!-- ══ TAB 3 — COMPARE ══ -->
+  <section id="tab-compare" class="tab-panel">
+    <div class="section-header">
+      <h2>Platform Comparison</h2>
+      <p>Comparing baseline cloud architectures for an e-commerce platform (~1M monthly visits).</p>
+    </div>
+
+    <div class="compare-grid">
+
+      <!-- AWS -->
+      <div class="provider-card aws">
+        <div class="provider-logo">AWS</div>
+        <div class="provider-stat">
+          <span class="stat-label">Pricing Mode</span>
+          <span class="stat-val" style="color:#ff9900">On-Demand / Savings Plans</span>
+        </div>
+        <div class="provider-stat">
+          <span class="stat-label">Compute (eComm)</span>
+          <span class="stat-val">~$450/mo</span>
+        </div>
+        <div class="provider-stat">
+          <span class="stat-label">Storage / DB</span>
+          <span class="stat-val">~$120/mo</span>
+        </div>
+        <div class="provider-stat">
+          <span class="stat-label">Total Baseline</span>
+          <span class="stat-val" style="font-size:1.1rem">~$570/mo</span>
+        </div>
+        <div class="provider-stat">
+          <span class="stat-label">Auto-Scale Speed</span>
+          <span class="stat-val">~1–2 min</span>
+        </div>
+        <div class="provider-stat">
+          <span class="stat-label">Egress Cost</span>
+          <span class="stat-val">~$0.09/GB</span>
+        </div>
+        <div class="provider-stat">
+          <span class="stat-label">Renewable Energy %</span>
+          <span class="stat-val" style="color:#ff9900">~65%</span>
+        </div>
+        <div class="verdict-box">Best for deep ecosystem & global services — but higher base cost.</div>
+      </div>
+
+      <!-- Azure -->
+      <div class="provider-card azure">
+        <div class="provider-logo">AZURE</div>
+        <div class="provider-stat">
+          <span class="stat-label">Pricing Mode</span>
+          <span class="stat-val" style="color:#00bcf2">Pay-as-you-go / Reserved</span>
+        </div>
+        <div class="provider-stat">
+          <span class="stat-label">Compute (eComm)</span>
+          <span class="stat-val">~$430/mo</span>
+        </div>
+        <div class="provider-stat">
+          <span class="stat-label">Storage / DB</span>
+          <span class="stat-val">~$135/mo</span>
+        </div>
+        <div class="provider-stat">
+          <span class="stat-label">Total Baseline</span>
+          <span class="stat-val" style="font-size:1.1rem">~$565/mo</span>
+        </div>
+        <div class="provider-stat">
+          <span class="stat-label">Auto-Scale Speed</span>
+          <span class="stat-val">~2–3 min</span>
+        </div>
+        <div class="provider-stat">
+          <span class="stat-label">Egress Cost</span>
+          <span class="stat-val">~$0.087/GB</span>
+        </div>
+        <div class="provider-stat">
+          <span class="stat-label">Renewable Energy %</span>
+          <span class="stat-val" style="color:#00bcf2">~60%</span>
+        </div>
+        <div class="verdict-box">Best for enterprise & Microsoft stack integration.</div>
+      </div>
+
+      <!-- GCP -->
+      <div class="provider-card gcp">
+        <div class="provider-logo">GCP</div>
+        <div class="provider-stat">
+          <span class="stat-label">Pricing Mode</span>
+          <span class="stat-val" style="color:#4285f4">Committed Use / Sustained</span>
+        </div>
+        <div class="provider-stat">
+          <span class="stat-label">Compute (eComm)</span>
+          <span class="stat-val">~$410/mo</span>
+        </div>
+        <div class="provider-stat">
+          <span class="stat-label">Storage / DB</span>
+          <span class="stat-val">~$110/mo</span>
+        </div>
+        <div class="provider-stat">
+          <span class="stat-label">Total Baseline</span>
+          <span class="stat-val" style="font-size:1.1rem">~$520/mo</span>
+        </div>
+        <div class="provider-stat">
+          <span class="stat-label">Auto-Scale Speed</span>
+          <span class="stat-val">Seconds (fastest)</span>
+        </div>
+        <div class="provider-stat">
+          <span class="stat-label">Egress Cost</span>
+          <span class="stat-val">~$0.085/GB</span>
+        </div>
+        <div class="provider-stat">
+          <span class="stat-label">Renewable Energy %</span>
+          <span class="stat-val" style="color:#34a853">~90%+</span>
+        </div>
+        <div class="verdict-box">Best for open-source, Kubernetes, sustainability & lowest base compute.</div>
+      </div>
+
+    </div>
+
+    <div class="recommendation">
+      <h3>// Overall Recommendation for Sustainable Scaling</h3>
+      <p>
+        To maximise sustainability and cost-efficiency, consider a <strong>multi-tier cloud strategy</strong>:
+        leverage <strong>Google Cloud</strong> for front-end compute (massive renewable energy offsets, fastest auto-scaling),
+        use <strong>intelligent CDN layers</strong> to cut expensive egress costs on all platforms, and pair with
+        <strong>Azure</strong> if your team runs a Microsoft enterprise stack. AWS is optimal only when you need
+        its broad managed-service ecosystem and global footprint.
+        For pure sustainability, GCP's 90 %+ carbon-free energy leads the pack significantly.
+      </p>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  Built with 💚 · CloudEcoSync · Estimates are indicative only — always verify with official cloud pricing calculators ·
+  <a href="https://cloud.google.com/products/calculator" target="_blank">GCP</a> ·
+  <a href="https://calculator.aws/pricing/2/metaindex.html" target="_blank">AWS</a> ·
+  <a href="https://azure.microsoft.com/en-us/pricing/calculator/" target="_blank">Azure</a>
+</footer>
+
+<script>
+/* ── TAB SWITCHING ── */
+function switchTab(id, el) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+
+  // sync nav + hero tabs
+  document.querySelectorAll('.tab-btn, .nav-links a').forEach(b => b.classList.remove('active'));
+  // find matching buttons
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'" + id + "'")) b.classList.add('active');
+  });
+  document.querySelectorAll('.nav-links a').forEach(b => {
+    if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'" + id + "'")) b.classList.add('active');
+  });
+}
+
+/* ── CLOUD COST CALC ── */
+function fmt(n) { return '$' + n.toFixed(2); }
+function animateVal(id, val) {
+  const el = document.getElementById(id);
+  el.classList.remove('number-update');
+  void el.offsetWidth;
+  el.classList.add('number-update');
+  el.textContent = typeof val === 'string' ? val : fmt(val);
+}
+
+function calcCost() {
+  const rate = parseFloat(document.getElementById('instanceTier').value);
+  const hours = parseFloat(document.getElementById('computeHours').value);
+  const instances = parseFloat(document.getElementById('numInstances').value) || 1;
+  const storageGB = parseFloat(document.getElementById('storageGB').value) || 0;
+  const storageRate = parseFloat(document.getElementById('storageTier').value);
+  const transferGB = parseFloat(document.getElementById('transferGB').value) || 0;
+  const dbExtra = parseFloat(document.getElementById('dbType').value) || 0;
+  const cdnExtra = parseFloat(document.getElementById('cdnType').value) || 0;
+  const supportExtra = parseFloat(document.getElementById('support').value) || 0;
+
+  const compute = rate * hours * instances;
+  const storage = storageGB * storageRate;
+  const transfer = transferGB * 0.09;
+  const extras = dbExtra + cdnExtra + supportExtra;
+  const total = compute + storage + transfer + extras;
+
+  animateVal('r-compute', compute);
+  animateVal('r-storage', storage);
+  animateVal('r-transfer', transfer);
+  animateVal('r-extras', extras);
+  animateVal('r-total', total);
+  document.getElementById('r-annual').textContent = '≈ ' + fmt(total * 12) + ' / year';
+}
+
+/* ── AI TOKEN CALC ── */
+function calcAI() {
+  const energyPerToken = parseFloat(document.getElementById('modelSize').value); // kWh per 1000 tokens
+  const tokensPerCall = parseFloat(document.getElementById('tokensPerCall').value) || 0;
+  const dailyCalls = parseFloat(document.getElementById('dailyCalls').value) || 0;
+  const carbonFactor = parseFloat(document.getElementById('energyMix').value); // kg CO2/kWh
+
+  const totalTokens = tokensPerCall * dailyCalls; // tokens/day
+  const energyKWh = (totalTokens / 1000) * energyPerToken;
+  const carbonG = energyKWh * carbonFactor * 1000; // grams
+  const savings = carbonG * 0.4; // 40% if optimized
+
+  const tM = (totalTokens / 1e6).toFixed(2);
+  animateVal('ai-tokens', tM + 'M');
+  animateVal('ai-energy', energyKWh.toFixed(3) + ' kWh');
+  animateVal('ai-carbon', carbonG.toFixed(1) + ' g');
+  animateVal('ai-savings', savings.toFixed(1) + ' g');
+
+  // gauge rows
+  const rows = [
+    { label: 'Model size factor', pct: ({'0.0003':20,'0.001':55,'0.005':100})[document.getElementById('modelSize').value] || 55 },
+    { label: 'Call volume factor', pct: Math.min(100, dailyCalls / 200) },
+    { label: 'Energy grid factor', pct: Math.min(100, carbonFactor / 0.007) },
+    { label: 'Token density factor', pct: Math.min(100, tokensPerCall / 40) },
+  ];
+  const html = rows.map(r => `
+    <div class="gauge-row">
+      <span class="gauge-label">${r.label}</span>
+      <div class="progress-track" style="flex:1"><div class="progress-fill" style="width:${Math.min(r.pct,100)}%"></div></div>
+      <span class="gauge-val">${Math.round(Math.min(r.pct,100))}%</span>
+    </div>`).join('');
+  document.getElementById('gauge-rows').innerHTML = html;
+}
+
+/* ── INIT ── */
+calcCost();
+calcAI();
+</script>
+</body>
+</html>
